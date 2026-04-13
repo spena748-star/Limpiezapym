@@ -1,1 +1,330 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyM Limpiezas PRO</title>
 
+<style>
+
+body{
+font-family:Arial;
+background:#111;
+color:white;
+margin:0;
+}
+
+header{
+background:#007aff;
+padding:15px;
+text-align:center;
+font-size:20px;
+}
+
+.container{
+padding:15px;
+}
+
+.card{
+background:#1c1c1c;
+padding:15px;
+border-radius:10px;
+margin-bottom:15px;
+}
+
+input,select,button{
+width:100%;
+padding:10px;
+margin-top:10px;
+border-radius:6px;
+border:none;
+}
+
+button{
+background:#007aff;
+color:white;
+}
+
+.cita{
+background:#2a2a2a;
+padding:10px;
+margin-top:10px;
+border-radius:6px;
+}
+
+img{
+width:100%;
+margin-top:5px;
+border-radius:6px;
+}
+
+.menu{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-bottom:10px;
+}
+
+.menu button{
+background:#333;
+}
+
+.admin{
+display:none;
+background:#ff3b3b;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+PyM Limpiezas PRO 🧼🔥
+</header>
+
+<div class="container">
+
+<div class="menu">
+<button onclick="mostrar('agenda')">Agenda</button>
+<button onclick="mostrar('clientes')">Clientes</button>
+<button onclick="mostrar('marketing')">Marketing</button>
+<button onclick="mostrarAdmin()">ADMIN</button>
+</div>
+
+<!-- AGENDA -->
+
+<div id="agenda" class="card">
+
+<h3>Agendar</h3>
+
+<input id="nombre" placeholder="Nombre">
+<input id="telefono" placeholder="Teléfono">
+
+<select id="servicio">
+<option>Sofá</option>
+<option>Colchón</option>
+<option>Auto</option>
+<option>Alfombra</option>
+</select>
+
+<input type="date" id="fecha">
+<input type="file" id="foto">
+
+<button onclick="guardar()">Guardar cita</button>
+
+<button onclick="ubicacion()">Ubicación</button>
+
+<a href="https://wa.me/526566569842">
+<button>WhatsApp</button>
+</a>
+
+</div>
+
+<!-- CLIENTES -->
+
+<div id="clientes" class="card" style="display:none">
+<h3>Clientes</h3>
+<div id="lista"></div>
+</div>
+
+<!-- MARKETING -->
+
+<div id="marketing" class="card" style="display:none">
+
+<h3>Marketing</h3>
+
+<select id="post">
+<option>Sofá</option>
+<option>Colchón</option>
+<option>Auto</option>
+</select>
+
+<button onclick="post()">Generar</button>
+
+<textarea id="texto"></textarea>
+
+<button onclick="copiar()">Copiar</button>
+
+</div>
+
+<!-- ADMIN SECRETO -->
+
+<div id="admin" class="card admin">
+
+<h3>ADMIN SECRETO 🔒</h3>
+
+<button onclick="borrarTodo()">Borrar TODO</button>
+
+</div>
+
+<!-- LISTA -->
+
+<div class="card">
+<h3>Citas</h3>
+<div id="citas"></div>
+</div>
+
+</div>
+
+<script>
+
+function mostrar(x){
+
+document.getElementById("agenda").style.display="none"
+document.getElementById("clientes").style.display="none"
+document.getElementById("marketing").style.display="none"
+
+document.getElementById(x).style.display="block"
+
+}
+
+function mostrarAdmin(){
+
+let pass=prompt("Clave secreta")
+
+if(pass=="1234"){
+document.getElementById("admin").style.display="block"
+}
+
+}
+
+function guardar(){
+
+let n=document.getElementById("nombre").value
+let t=document.getElementById("telefono").value
+let s=document.getElementById("servicio").value
+let f=document.getElementById("fecha").value
+let fotoInput=document.getElementById("foto")
+
+let reader=new FileReader()
+
+reader.onload=function(){
+
+let foto=reader.result
+
+let citas=JSON.parse(localStorage.getItem("citas"))||[]
+
+citas.push({n,t,s,f,foto})
+
+localStorage.setItem("citas",JSON.stringify(citas))
+
+mostrarCitas()
+
+}
+
+if(fotoInput.files[0]){
+reader.readAsDataURL(fotoInput.files[0])
+}else{
+
+let citas=JSON.parse(localStorage.getItem("citas"))||[]
+citas.push({n,t,s,f,foto:""})
+localStorage.setItem("citas",JSON.stringify(citas))
+mostrarCitas()
+
+}
+
+}
+
+function mostrarCitas(){
+
+let citas=JSON.parse(localStorage.getItem("citas"))||[]
+
+let html=""
+
+citas.forEach((c,i)=>{
+
+html+=`
+
+<div class="cita">
+
+<b>${c.n}</b><br>
+${c.t}<br>
+${c.s}<br>
+${c.f}
+
+${c.foto?`<img src="${c.foto}">`:""}
+
+<button onclick="eliminar(${i})">Eliminar</button>
+
+</div>
+
+`
+
+})
+
+document.getElementById("citas").innerHTML=html
+document.getElementById("lista").innerHTML=html
+
+}
+
+mostrarCitas()
+
+function eliminar(i){
+
+let citas=JSON.parse(localStorage.getItem("citas"))
+
+citas.splice(i,1)
+
+localStorage.setItem("citas",JSON.stringify(citas))
+
+mostrarCitas()
+
+}
+
+function borrarTodo(){
+
+localStorage.clear()
+location.reload()
+
+}
+
+function ubicacion(){
+
+navigator.geolocation.getCurrentPosition(p=>{
+
+let link=`https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`
+
+alert("Comparte esto:\n"+link)
+
+})
+
+}
+
+function post(){
+
+let tipo=document.getElementById("post").value
+
+let txt=""
+
+if(tipo=="Sofá"){
+txt="Sofá sucio? Nosotros limpiar 💪 PyM Limpiezas"
+}
+
+if(tipo=="Colchón"){
+txt="Colchón con ácaros? Nosotros eliminar 🔥"
+}
+
+if(tipo=="Auto"){
+txt="Auto sucio? Dejamos nuevo 🚗"
+}
+
+document.getElementById("texto").value=txt
+
+}
+
+function copiar(){
+
+let t=document.getElementById("texto")
+
+t.select()
+
+document.execCommand("copy")
+
+}
+
+</script>
+
+</body>
+</html>
